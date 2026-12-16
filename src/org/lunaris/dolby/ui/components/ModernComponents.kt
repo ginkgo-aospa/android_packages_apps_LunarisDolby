@@ -201,7 +201,7 @@ fun DolbyMainCard(
                         style = MaterialTheme.typography.headlineSmallEmphasized,
                     )
                     Text(
-                        text = stringResource(if (enabled) R.string.generic_on else R.string.generic_off),
+                        text = stringResource(if (enabled) R.string.dolby_on else R.string.dolby_off),
                         style = MaterialTheme.typography.labelLargeEmphasized,
                     )
                 }

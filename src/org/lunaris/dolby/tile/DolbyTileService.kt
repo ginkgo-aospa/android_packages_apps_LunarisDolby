@@ -33,7 +33,7 @@ class DolbyTileService : TileService() {
             state = if (enabled) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
             subtitle = getProfileName()
             stateDescription = getString(
-                if (enabled) R.string.generic_on else R.string.generic_off
+                if (enabled) R.string.dolby_tile_state_on else R.string.dolby_tile_state_off
             )
             updateTile()
         }
@@ -46,9 +46,9 @@ class DolbyTileService : TileService() {
         
         return try {
             val index = profileValues.indexOf(profile.toString())
-            if (index != -1) profiles[index] else getString(R.string.generic_unknown)
+            if (index != -1) profiles[index] else getString(R.string.dolby_unknown)
         } catch (e: Exception) {
-            getString(R.string.generic_unknown)
+            getString(R.string.dolby_unknown)
         }
     }
 }

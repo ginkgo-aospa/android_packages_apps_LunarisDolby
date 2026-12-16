@@ -28,7 +28,6 @@ android_app {
         "androidx.lifecycle_lifecycle-runtime-compose",
         "androidx.lifecycle_lifecycle-viewmodel-compose",
         "androidx.navigation_navigation-compose",
-        "com.crdroid.apps.resources",
         "kotlinx-coroutines-android",
         "kotlinx-coroutines-core",
     ],

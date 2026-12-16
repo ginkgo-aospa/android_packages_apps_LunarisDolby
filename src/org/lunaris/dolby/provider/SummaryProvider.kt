@@ -59,7 +59,7 @@ class SummaryProvider : ContentProvider() {
         val repository = DolbyRepository(context)
         
         if (!repository.getDolbyEnabled()) {
-            return context.getString(R.string.generic_off)
+            return context.getString(R.string.dolby_off)
         }
         
         val profile = repository.getCurrentProfile()
@@ -68,10 +68,10 @@ class SummaryProvider : ContentProvider() {
         
         return try {
             val index = profileValues.indexOf(profile.toString())
-            val profileName = if (index != -1) profiles[index] else context.getString(R.string.generic_unknown)
+            val profileName = if (index != -1) profiles[index] else context.getString(R.string.dolby_unknown)
             context.getString(R.string.dolby_on_with_profile, profileName)
         } catch (e: Exception) {
-            context.getString(R.string.generic_on)
+            context.getString(R.string.dolby_on)
         }
     }
 }

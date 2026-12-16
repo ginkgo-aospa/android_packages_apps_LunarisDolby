@@ -11,7 +11,7 @@ import org.lunaris.dolby.DolbyConstants.DsParam
 import java.util.UUID
 
 class DolbyAudioEffect(priority: Int, audioSession: Int) : AudioEffect(
-    EFFECT_TYPE_NULL, EFFECT_TYPE_DAP, priority, audioSession
+    EFFECT_TYPE_NULL, resolveDapUuid(), priority, audioSession
 ) {
 
     var dsOn: Boolean
@@ -86,6 +86,19 @@ class DolbyAudioEffect(priority: Int, audioSession: Int) : AudioEffect(
     companion object {
         private const val TAG = "DolbyAudioEffect"
         private val EFFECT_TYPE_DAP = UUID.fromString("9d4921da-8225-4f29-aefa-39537a04bcaa")
+        private val EFFECT_TYPE_DAP_SW = UUID.fromString("6ab06da4-c516-4611-8166-452799218539")
+
+        private fun resolveDapUuid(): UUID {
+            val effects = runCatching { AudioEffect.queryEffects() }.getOrNull()
+                ?: return EFFECT_TYPE_DAP
+            if (effects.any { it.uuid == EFFECT_TYPE_DAP }) {
+                return EFFECT_TYPE_DAP
+            }
+            if (effects.any { it.uuid == EFFECT_TYPE_DAP_SW }) {
+                return EFFECT_TYPE_DAP_SW
+            }
+            return EFFECT_TYPE_DAP
+        }
 
         private const val EFFECT_PARAM_ENABLE = 0
         private const val EFFECT_PARAM_CPDP_VALUES = 5
