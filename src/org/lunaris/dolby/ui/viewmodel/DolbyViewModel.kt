@@ -14,13 +14,14 @@ import org.lunaris.dolby.domain.models.*
 import org.lunaris.dolby.service.DolbyEffectService
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.cancelChildren
 
 class DolbyViewModel(application: Application) : AndroidViewModel(application) {
 
-    private val repository = DolbyRepository(application)
+    private val repository = DolbyRepository.getInstance(application)
 
     private val _uiState = MutableStateFlow<DolbyUiState>(DolbyUiState.Loading)
     val uiState: StateFlow<DolbyUiState> = _uiState.asStateFlow()
@@ -120,6 +121,10 @@ class DolbyViewModel(application: Application) : AndroidViewModel(application) {
                     DolbyEffectService.start(getApplication())
                 } else {
                     DolbyEffectService.stop(getApplication())
+                }
+                repeat(10) {
+                    if (repository.getDolbyEnabled() == enabled) return@repeat
+                    delay(20)
                 }
                 loadSettings()
             } catch (e: Exception) {

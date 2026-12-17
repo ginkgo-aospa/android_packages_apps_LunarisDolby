@@ -90,16 +90,20 @@ fun InteractiveFrequencyResponseCurve(
                     if (isEditable) {
                         detectDragGestures(
                             onDragStart = { offset ->
+                                if (bandGains.isEmpty() || controlPoints.size != bandGains.size) {
+                                    return@detectDragGestures
+                                }
                                 val width = size.width
                                 val height = size.height
-                                val stepX = width / (bandGains.size - 1).toFloat()
+                                val stepX = if (bandGains.size > 1) width / (bandGains.size - 1).toFloat() else width.toFloat()
                                 
                                 var closestIndex = -1
                                 var closestDistance = Float.MAX_VALUE
                                 
                                 bandGains.forEachIndexed { index, _ ->
-                                    val x = index * stepX
-                                    val normalizedGain = (controlPoints[index] / 150f).coerceIn(-1f, 1f)
+                                    val point = controlPoints.getOrNull(index) ?: return@forEachIndexed
+                                    val x = if (bandGains.size > 1) index * stepX else width / 2f
+                                    val normalizedGain = (point / 150f).coerceIn(-1f, 1f)
                                     val y = height / 2 - (normalizedGain * height / 2 * 0.85f)
                                     
                                     val distance = kotlin.math.sqrt(
@@ -125,7 +129,7 @@ fun InteractiveFrequencyResponseCurve(
                                     val normalizedGain = ((centerY - y) / (height / 2 * 0.85f)).coerceIn(-1f, 1f)
                                     val newGain = (normalizedGain * 150).toInt().coerceIn(-150, 150)
                                     
-                                    if (controlPoints[index] != newGain) {
+                                    if (controlPoints.getOrNull(index) != null && controlPoints[index] != newGain) {
                                         controlPoints = controlPoints.toMutableList().apply {
                                             this[index] = newGain
                                         }
@@ -135,7 +139,9 @@ fun InteractiveFrequencyResponseCurve(
                             },
                             onDragEnd = {
                                 draggedIndex?.let { index ->
-                                    onBandGainChange(index, controlPoints[index])
+                                    controlPoints.getOrNull(index)?.let { gain ->
+                                        onBandGainChange(index, gain)
+                                    }
                                 }
                                 draggedIndex = null
                             },
@@ -169,9 +175,9 @@ fun InteractiveFrequencyResponseCurve(
                 )
             }
             
-            val stepX = width / (bandGains.size - 1)
+            val stepX = if (bandGains.size > 1) width / (bandGains.size - 1) else width
             bandGains.forEachIndexed { index, _ ->
-                val x = index * stepX
+                val x = if (bandGains.size > 1) index * stepX else width / 2f
                 drawLine(
                     color = gridVerticalColor,
                     start = Offset(x, 0f),
@@ -182,23 +188,24 @@ fun InteractiveFrequencyResponseCurve(
             
             if (bandGains.isNotEmpty() && controlPoints.isNotEmpty()) {
                 val path = Path()
+                val drawStepX = if (controlPoints.size > 1) width / (controlPoints.size - 1) else width
                 
                 controlPoints.forEachIndexed { index, gain ->
-                    val x = index * stepX
+                    val x = if (controlPoints.size > 1) index * drawStepX else width / 2f
                     val normalizedGain = (gain / 150f).coerceIn(-1f, 1f)
                     val y = centerY - (normalizedGain * centerY * 0.85f)
                     
                     if (index == 0) {
                         path.moveTo(x, y)
                     } else {
-                        val prevX = (index - 1) * stepX
+                        val prevX = (index - 1) * drawStepX
                         val prevGain = controlPoints[index - 1]
                         val prevNormalizedGain = (prevGain / 150f).coerceIn(-1f, 1f)
                         val prevY = centerY - (prevNormalizedGain * centerY * 0.85f)
                         
-                        val cpX1 = prevX + stepX * 0.4f
+                        val cpX1 = prevX + drawStepX * 0.4f
                         val cpY1 = prevY
-                        val cpX2 = x - stepX * 0.4f
+                        val cpX2 = x - drawStepX * 0.4f
                         val cpY2 = y
                         
                         path.cubicTo(cpX1, cpY1, cpX2, cpY2, x, y)
@@ -229,7 +236,7 @@ fun InteractiveFrequencyResponseCurve(
                 )
                 
                 controlPoints.forEachIndexed { index, gain ->
-                    val x = index * stepX
+                    val x = if (controlPoints.size > 1) index * drawStepX else width / 2f
                     val normalizedGain = (gain / 150f).coerceIn(-1f, 1f)
                     val y = centerY - (normalizedGain * centerY * 0.85f)
                     
@@ -311,7 +318,7 @@ fun InteractiveFrequencyResponseCurve(
         }
         
         draggedIndex?.let { index ->
-            val gain = controlPoints[index]
+            val gain = controlPoints.getOrNull(index) ?: return@let
             val gainDb = gain / 10f
             
             Surface(
